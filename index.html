@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stilltime · A photo screen saver for Mac</title>
+<meta name="description" content="Turn your favourite photo into a Mac screen saver with a live clock and date. Try the interactive preview and download Stilltime for Apple silicon.">
+<link rel="canonical" href="https://alec-vitalievich.github.io/Stilltime/">
+<meta property="og:title" content="Stilltime · A photo screen saver for Mac">
+<meta property="og:image" content="https://alec-vitalievich.github.io/Stilltime/editor.png">
+<meta name="theme-color" content="#faf8f5">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="preview.js"></script>
+</head>
+<body>
+<header class="wrap"><a class="logo" href="./"><img src="icon.png" alt="" width="50" height="50">Stilltime</a>
+<nav><a href="#preview">Preview</a><a href="#install">Install</a><a href="https://github.com/Alec-Vitalievich/Stilltime">GitHub ↗</a></nav></header>
+<main>
+<section class="hero wrap" id="preview">
+<div class="copy">
+<div class="label">Screen saver for Mac</div>
+<h1>Your photo.<br><em>Your time.</em></h1>
+<p>Give your favourite photo the whole screen. Add a clock and date, or let the picture speak for itself.</p>
+<a class="btn" href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest/download/Stilltime-Mac.zip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download for Mac</a>
+<div class="caption">Apple silicon · macOS 14 or later</div>
+<a class="guide" href="#install">Installation guide ↓</a>
+</div>
+<div class="demo">
+<div class="screen" id="screen">
+<img src="coast.png" width="1586" height="992" alt="Pacific coast at dusk" id="photo">
+<div class="shade"></div>
+<div id="clock" class="modern"><time id="time"></time><div id="date"></div></div>
+</div>
+<div class="controls">
+<div class="line"><strong><i></i> Live preview</strong><label class="upload">Try your photo<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+<div class="line options">
+<label>Typeface<select id="face"><option>Modern</option><option>Serif</option><option>Round</option><option>Mono</option></select></label>
+<label>Position<select id="position"><option>Top left</option><option>Top centre</option><option>Top right</option><option>Middle left</option><option selected>Centre</option><option>Middle right</option><option>Bottom left</option><option>Bottom centre</option><option>Bottom right</option></select></label>
+<label>Dim<input type="range" id="dim" min="0" max="85" value="10"></label>
+</div>
+<div class="line switches"><label><input id="visible" type="checkbox" checked>Clock</label><label><input id="hours" type="checkbox" checked>24-hour</label><label><input id="seconds" type="checkbox">Seconds</label><label><input id="showDate" type="checkbox" checked>Date</label><button id="reset">Reset</button></div>
+<div id="message" role="status"></div>
+</div>
+<noscript>Enable JavaScript to try the clock controls.</noscript>
+</div>
+</section>
+<div class="band"><section class="wrap editor">
+<a href="editor.png"><img src="editor.png" width="998" height="648" loading="lazy" alt="Enlarge the Stilltime Mac editor and its clock controls"></a>
+<article><div class="label">Inside Stilltime</div><h2>Make room for<br><em>the view.</em></h2>
+<p>Drag a photo into the editor, then choose Fill or Fit. Place the clock in one of nine positions and adjust its size and colour to suit the scene.</p>
+<p>Preview full screen before you install. Stilltime keeps a copy of your image inside the screen saver, so you can move the original.</p>
+<p class="privacy">No account required. Both the app and this preview keep your photos on your device.</p></article>
+</section></div>
+<section class="wrap install" id="install">
+<article><div class="label">Apple silicon · macOS 14+</div>
+<h2>Get Stilltime</h2>
+<p>The Mac ZIP is signed locally and has not been notarized by Apple. macOS may prevent it from opening.</p>
+<a class="btn" href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest/download/Stilltime-Mac.zip">Download Mac ZIP ↓</a>
+<div class="links"><a href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest">Release notes ↗</a><a href="https://github.com/Alec-Vitalievich/Stilltime/archive/refs/heads/main.zip">Source ZIP ↓</a></div></article>
+<div class="faq">
+<details open><summary>How do I install it?</summary><ol><li>Unzip the download and move Stilltime.app to Applications.</li><li>Open Stilltime, choose a photo and click <b>Install Screen Saver</b>.</li><li>In System Settings, open Wallpaper → Screen Saver → Custom → Other and select Stilltime. On macOS 14 and 15, look under Screen Saver.</li></ol></details>
+<details><summary>How do I change my photo?</summary><p>Reopen Stilltime, drag a new image into the preview and choose Save Changes. If the old photo still appears, reopen System Settings and reselect Stilltime.</p></details>
+<details><summary>How do I update?</summary><p>Quit the editor, download the latest ZIP and replace the app in Applications. Open the new editor, review your design and save it again to update the installed screen saver.</p></details>
+<details><summary>Can I build it from source?</summary><p>Yes. With Xcode installed, download the source ZIP, unpack it and run <code>./build.sh test</code> in the project folder. See the <a href="https://github.com/Alec-Vitalievich/Stilltime#build-and-test">build guide</a>.</p></details>
+<details><summary>How do I remove Stilltime?</summary><p>Choose a different screen saver. In Finder, press ⇧⌘G and enter <code>~/Library/Screen Savers</code>. Move Stilltime.saver to the Trash, then remove Stilltime.app from Applications.</p></details>
+</div></section></main>
+<footer class="wrap"><a class="logo" href="./">Stilltime</a><a href="https://github.com/Alec-Vitalievich/Stilltime/issues">Support ↗</a><a href="/#apps">More apps by Alec Vitalievich ↗</a></footer>
+</body></html>
