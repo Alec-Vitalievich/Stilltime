@@ -38,7 +38,7 @@ def metadata(blob):
 
 def check():
     version, build = metadata(Path("Tools/App.plist").read_bytes())
-    app = Path(".build/Extracted/Stilltime.app/Contents")
+    app = Path("Stilltime.app/Contents")
     for file in (Path("Tools/Saver.plist"), app / "Info.plist",
                  app / "PlugIns/Stilltime.saver/Contents/Info.plist"):
         require(metadata(file.read_bytes()) == (version, build), f"Version mismatch in {file}")
@@ -55,13 +55,24 @@ def check():
 
 
 def publish(tag):
+    # Re-extract the exact artifact to be uploaded and check its ticket.
+    app = Path(".build/Extracted/Stilltime.app")
+    saver = app / "Contents/PlugIns/Stilltime.saver"
+    subprocess.run(["ditto", "-x", "-k", ZIP, app.parent], check=True)
+    for bundle in (app, saver):
+        require(metadata((bundle / "Contents/Info.plist").read_bytes()) ==
+                metadata(Path("Tools/App.plist").read_bytes()), "Archive version mismatch")
+        subprocess.run(["lipo", bundle / "Contents/MacOS/Stilltime", "-verify_arch", "arm64"], check=True)
+        subprocess.run(["codesign", "--verify", "--strict", "--deep", bundle], check=True)
+    subprocess.run(["xcrun", "stapler", "validate", app], check=True)
+    subprocess.run(["spctl", "--assess", "--type", "execute", "--verbose=2", app], check=True)
     commit = os.environ["GITHUB_SHA"]
     require(gh("api", f"repos/{REPO}/commits/main", "--jq", ".sha") == commit, "Main advanced. Run on the latest commit.")
     checksum = hashlib.sha256(ZIP.read_bytes()).hexdigest()
     site = "https://alec-vitalievich.github.io/Stilltime/"
     notes = (subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True).strip()
              + f"\n\n[Preview and install]({site}#install) · Apple silicon · macOS 14+"
-             + "\n\nAd hoc signed. This build is not notarized by Apple."
+             + "\n\nDeveloper ID signed and notarized by Apple. The ticket is stapled to Stilltime.app."
              + f"\n\nSHA-256 `{checksum}`")
     drafts = json.loads(gh("api", f"repos/{REPO}/releases?per_page=100"))
     existing = next((item for item in drafts if item["tag_name"] == tag), None)

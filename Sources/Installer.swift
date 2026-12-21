@@ -13,8 +13,8 @@ enum Installer {
     }
 
     static func initialScene() throws -> (Scene, Bool) {
-        if let scene = try? Scene.load(destination.appendingPathComponent("Contents/Resources")) {
-            return (scene, true)
+        if let scene = try? Scene.installed(at: destination) {
+            return (scene, FileManager.default.fileExists(atPath: destination.path))
         }
         guard let url = Bundle.main.url(forResource: "Coast", withExtension: "png")
         else { throw Problem("The starter photo is missing. Please rebuild Stilltime.") }
@@ -44,38 +44,41 @@ enum Installer {
         // Prepare the whole bundle beside its destination, preserving the installed copy on failure.
         let staging = parent.appendingPathComponent(".stilltime-" + UUID().uuidString, isDirectory: true)
         try fm.createDirectory(at: staging, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
-        defer { try? fm.removeItem(at: staging) }
+        var keepBackup = false
+        defer { if !keepBackup { try? fm.removeItem(at: staging) } }
         let temp = staging.appendingPathComponent("Stilltime.saver")
         try fm.copyItem(at: source, to: temp)
-        let resources = temp.appendingPathComponent("Contents/Resources")
-        try fm.createDirectory(at: resources, withIntermediateDirectories: true)
+        // Keep the signed module byte-for-byte intact. Swap the private design
+        // directory as a unit and restore it if module installation fails.
+        let resources = staging.appendingPathComponent("design")
+        try fm.createDirectory(at: resources, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         try JSONEncoder().encode(scene.style).write(to: resources.appendingPathComponent("Style.json"))
         try savePNG(scene.photo, to: resources.appendingPathComponent("Backdrop.png"))
-        try thumbnail(scene, in: resources)
-        let sign = Process()
-        sign.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
-        sign.arguments = ["--force", "--sign", "-", "--timestamp=none", temp.path]
-        try sign.run()
-        sign.waitUntilExit()
-        guard sign.terminationStatus == 0 else { throw Problem("macOS couldn't sign the local screen saver.") }
-        if exists {
-            _ = try fm.replaceItemAt(target, withItemAt: temp, options: .usingNewMetadataOnly)
-        } else {
-            try fm.moveItem(at: temp, to: target)
+        let data = Scene.settings(for: target)
+        let backup = staging.appendingPathComponent("previous")
+        let hadDesign = fm.fileExists(atPath: data.path)
+        if hadDesign {
+            guard try data.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true,
+                  fm.fileExists(atPath: data.appendingPathComponent("Style.json").path),
+                  fm.fileExists(atPath: data.appendingPathComponent("Backdrop.png").path)
+            else { throw Problem("Move the existing .StilltimeData folder aside before installing.") }
+            try fm.moveItem(at: data, to: backup)
         }
-    }
-
-    static func thumbnail(_ scene: Scene, in folder: URL) throws {
-        guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 640, pixelsHigh: 400,
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-            let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return }
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = context
-        scene.style.draw(scene.photo, in: CGRect(x: 0, y: 0, width: 640, height: 400))
-        NSGraphicsContext.restoreGraphicsState()
-        if let data = bitmap.tiffRepresentation {
-            try data.write(to: folder.appendingPathComponent("thumbnail.tiff"))
+        do {
+            try fm.moveItem(at: resources, to: data)
+            if exists {
+                _ = try fm.replaceItemAt(target, withItemAt: temp, options: .usingNewMetadataOnly)
+            } else {
+                try fm.moveItem(at: temp, to: target)
+            }
+        } catch {
+            if !fm.fileExists(atPath: resources.path) { try? fm.moveItem(at: data, to: resources) }
+            if hadDesign {
+                keepBackup = true
+                try fm.moveItem(at: backup, to: data)
+                keepBackup = false
+            }
+            throw error
         }
     }
 }

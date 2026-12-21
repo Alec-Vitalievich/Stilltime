@@ -19,7 +19,8 @@ jobs:
   release:
     if: github.repository == 'Alec-Vitalievich/Stilltime' && github.ref == 'refs/heads/main'
     runs-on: macos-26
-    timeout-minutes: 20
+    environment: notarization
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,21 +29,31 @@ jobs:
         run: |
           test "$(uname -m)" = arm64
           ./build.sh test
-      - name: Package and verify the Mac ZIP
-        run: |
-          ditto -c -k --norsrc --keepParent Stilltime.app Stilltime-Mac.zip
-          ditto -x -k Stilltime-Mac.zip .build/Extracted
-          app=.build/Extracted/Stilltime.app
-          codesign --verify --strict --deep "$app"
-          lipo "$app/Contents/MacOS/Stilltime" -verify_arch arm64
-          lipo "$app/Contents/PlugIns/Stilltime.saver/Contents/MacOS/Stilltime" -verify_arch arm64
-          shasum -a 256 Stilltime-Mac.zip
       - name: Check for a new release
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 Tools/release.py
-      - name: Publish verified ZIP
+      - name: Sign and submit to Apple
         if: env.NEW_TAG != ''
+        env:
+          DEVELOPER_ID_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          for key in DEVELOPER_ID_P12_BASE64 P12_PASSWORD APPLE_TEAM_ID APPLE_ID APPLE_APP_PASSWORD; do
+            if [[ -z "${!key}" ]]; then
+              echo "::warning::Missing $key in notarization. Publication blocked. See README."
+              echo "Publication blocked until signing credentials are configured." >> "$GITHUB_STEP_SUMMARY"
+              if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+              exit 0
+            fi
+          done
+          bash Tools/notarize.sh
+          echo "APPLE_ACCEPTED=yes" >> "$GITHUB_ENV"
+      - name: Verify Gatekeeper and publish verified ZIP
+        if: env.NEW_TAG != '' && env.APPLE_ACCEPTED == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 Tools/release.py publish

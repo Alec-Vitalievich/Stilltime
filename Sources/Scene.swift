@@ -114,6 +114,16 @@ struct Scene {
         return image
     }
 
+    static func settings(for saver: URL) -> URL {
+        saver.deletingLastPathComponent().appendingPathComponent(".StilltimeData", isDirectory: true)
+    }
+
+    static func installed(at saver: URL) throws -> Scene {
+        // Read the old in-bundle design first when upgrading from 1.0.
+        if let legacy = try? load(saver.appendingPathComponent("Contents/Resources")) { return legacy }
+        return try load(settings(for: saver))
+    }
+
     static func load(_ folder: URL) throws -> Scene {
         let data = try Data(contentsOf: folder.appendingPathComponent("Style.json"))
         let style = try JSONDecoder().decode(Style.self, from: data)

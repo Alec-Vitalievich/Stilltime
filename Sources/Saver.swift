@@ -4,7 +4,7 @@ import ScreenSaver
 final class StilltimeSaverView: ScreenSaverView {
     private var scene: Scene?
     private var lastTick = -1
-    private var resources: URL? { Bundle(for: Self.self).resourceURL }
+
 
     override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
@@ -17,7 +17,7 @@ final class StilltimeSaverView: ScreenSaverView {
     }
 
     private func refresh() {
-        if let resources, let current = try? Scene.load(resources) { scene = current }
+        if let current = try? Scene.installed(at: Bundle(for: Self.self).bundleURL) { scene = current }
         animationTimeInterval = scene?.style.seconds == true ? 0.25 : 1
         lastTick = -1
         needsDisplay = true
