@@ -34,8 +34,8 @@ jobs:
           ditto -x -k Stilltime-Mac.zip .build/Extracted
           app=.build/Extracted/Stilltime.app
           codesign --verify --strict --deep "$app"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/Stilltime"
-          lipo -verify_arch arm64 "$app/Contents/PlugIns/Stilltime.saver/Contents/MacOS/Stilltime"
+          lipo "$app/Contents/MacOS/Stilltime" -verify_arch arm64
+          lipo "$app/Contents/PlugIns/Stilltime.saver/Contents/MacOS/Stilltime" -verify_arch arm64
           shasum -a 256 Stilltime-Mac.zip
       - name: Check for a new release
         env:
