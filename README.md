@@ -2,7 +2,7 @@
 
 Turn a photo into a Mac screen saver with an optional clock and date. Choose a picture, adjust its framing and dimming, then preview the result full screen. Stilltime runs locally without a network connection or account.
 
-[Download for Mac](https://github.com/Alec-Vitalievich/Stilltime/releases/latest/download/Stilltime-Mac.zip) · [Release notes](https://github.com/Alec-Vitalievich/Stilltime/releases/latest)
+[Interactive preview](https://alec-vitalievich.github.io/Stilltime/) · [Download for Mac](https://github.com/Alec-Vitalievich/Stilltime/releases/latest/download/Stilltime-Mac.zip) · [Release notes](https://github.com/Alec-Vitalievich/Stilltime/releases/latest)
 
 ![Stilltime editor showing the Pacific dusk screen saver](Preview.png)
 
@@ -28,3 +28,9 @@ To remove it, choose another screen saver, then in Finder press ⇧⌘G and ente
 ## Build and test
 
 With Xcode installed, run `./build.sh test` from this folder. It builds for the local CPU and checks the app and module signatures. The integration test installs and replaces a test saver under `.build/Tests`, loads it using ScreenSaver.framework and renders it there. It does not change System Settings. The build uses ad hoc signatures for local use and has not been notarized for distribution.
+
+## Automatic Mac releases
+
+Push a higher version and build number to main in both `Tools/App.plist` and `Tools/Saver.plist`. For example, after version 1.0 and build 1, set `CFBundleShortVersionString` to 1.0.1 and `CFBundleVersion` to 2. The commit subject becomes the release note.
+
+[Release Stilltime for Mac](https://github.com/Alec-Vitalievich/Stilltime/actions/workflows/mac-release.yml) builds and tests on Apple silicon, packs Stilltime.app, then extracts the ZIP and checks both binaries and signatures. On a new version it stages a draft, downloads the uploaded file and compares the bytes before publishing. Unchanged versions only run checks. The website and portfolio use the stable asset name `Stilltime-Mac.zip`. You can also run the workflow manually on main.

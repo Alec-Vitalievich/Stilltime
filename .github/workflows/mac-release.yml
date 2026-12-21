@@ -1,0 +1,48 @@
+name: Release Stilltime for Mac
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sources/**'
+      - 'Tools/**'
+      - 'Tests/**'
+      - 'Assets/**'
+      - 'build.sh'
+      - '.github/workflows/mac-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stilltime-mac
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'Alec-Vitalievich/Stilltime' && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and test the editor and screen saver
+        run: |
+          test "$(uname -m)" = arm64
+          ./build.sh test
+      - name: Package and verify the Mac ZIP
+        run: |
+          ditto -c -k --norsrc --keepParent Stilltime.app Stilltime-Mac.zip
+          ditto -x -k Stilltime-Mac.zip .build/Extracted
+          app=.build/Extracted/Stilltime.app
+          codesign --verify --strict --deep "$app"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/Stilltime"
+          lipo -verify_arch arm64 "$app/Contents/PlugIns/Stilltime.saver/Contents/MacOS/Stilltime"
+          shasum -a 256 Stilltime-Mac.zip
+      - name: Check for a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Tools/release.py
+      - name: Publish verified ZIP
+        if: env.NEW_TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Tools/release.py publish
