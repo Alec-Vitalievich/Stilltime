@@ -21,9 +21,9 @@
 <div class="copy">
 <div class="label">Screen saver for Mac</div>
 <h1>Your photo.<br><em>Your time.</em></h1>
-<p>Give your favourite photo the whole screen. Add a clock and date, or let the picture speak for itself.</p>
-<a class="btn" href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest/download/Stilltime-Mac.zip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download for Mac</a>
-<div class="caption">Apple silicon · macOS 14 or later</div>
+<p>Choose a favourite photo or a rotating collection. Add a digital, flip or analog clock, or let the pictures speak for themselves.</p>
+<a class="btn" href="Stilltime-Setup.zip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Stilltime Setup</a>
+<div class="caption">Free · macOS 14+ · Builds locally on your Mac</div>
 <a class="guide" href="#install">Installation guide ↓</a>
 </div>
 <div class="demo">
@@ -48,21 +48,21 @@
 <div class="band"><section class="wrap editor">
 <a href="editor.png"><img src="editor.png" width="998" height="648" loading="lazy" alt="Enlarge the Stilltime Mac editor and its clock controls"></a>
 <article><div class="label">Inside Stilltime</div><h2>Make room for<br><em>the view.</em></h2>
-<p>Drag a photo into the editor, then choose Fill or Fit. Place the clock in one of nine positions and adjust its size and colour to suit the scene.</p>
-<p>Preview full screen before you install. Stilltime keeps a copy of your image on your Mac, so you can move the original.</p>
+<p>Choose up to 25 photos. Set the interval from three seconds to an hour, then fade, slide or cut between images.</p>
+<p>Choose a font from your Mac, adjust the clock’s size and colour, and try nine positions in full-screen preview. Photos stay on your Mac.</p>
 <p class="privacy">No account required. Both the app and this preview keep your photos on your device.</p></article>
 </section></div>
 <section class="wrap install" id="install">
-<article><div class="label">Apple silicon · macOS 14+</div>
+<article><div class="label">Stilltime 1.2 · macOS 14+</div>
 <h2>Get Stilltime</h2>
-<p>Check the release notes for Apple notarization status. Version 1.0 is locally signed and macOS may prevent it from opening.</p>
-<a class="btn" href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest/download/Stilltime-Mac.zip">Download Mac ZIP ↓</a>
-<div class="links"><a href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest">Release notes ↗</a><a href="https://github.com/Alec-Vitalievich/Stilltime/archive/refs/heads/main.zip">Source ZIP ↓</a></div></article>
+<p>Setup builds Stilltime on your Mac using Apple’s free Command Line Tools. No Terminal commands or paid developer account needed. Setup is locally signed and has not been notarized by Apple, so macOS may block it.</p>
+<a class="btn" href="Stilltime-Setup.zip">Download Setup ZIP ↓</a>
+<div class="links"><a href="https://github.com/Alec-Vitalievich/Stilltime/releases/latest">Previous release ↗</a><a href="Stilltime-Free.zip">1.2 source ZIP ↓</a></div></article>
 <div class="faq">
-<details open><summary>How do I install it?</summary><ol><li>Unzip the download and move Stilltime.app to Applications.</li><li>Open Stilltime, choose a photo and click <b>Install Screen Saver</b>.</li><li>In System Settings, open Wallpaper → Screen Saver → Custom → Other and select Stilltime. On macOS 14 and 15, look under Screen Saver.</li></ol></details>
+<details open><summary>How do I install it?</summary><ol><li>Unzip the download, double-click <b>Stilltime Setup</b> and click <b>Install</b>.</li><li>If macOS offers Command Line Tools, finish installing them and click <b>Try Again</b>. Allow a few minutes for the build.</li><li>When Stilltime opens, choose your photos and click <b>Install Screen Saver</b>.</li><li>In System Settings, open Wallpaper → Screen Saver → Custom → Other and select Stilltime. On macOS 14 and 15, look under Screen Saver.</li></ol></details>
 <details><summary>How do I change my photo?</summary><p>Reopen Stilltime, drag a new image into the preview and choose Save Changes. If the old photo still appears, reopen System Settings and reselect Stilltime.</p></details>
-<details><summary>How do I update?</summary><p>Quit the editor, download the latest ZIP and replace the app in Applications. Open the new editor, review your design and save it again to update the installed screen saver.</p></details>
-<details><summary>Can I build it from source?</summary><p>Yes. With Xcode installed, download the source ZIP, unpack it and run <code>./build.sh test</code> in the project folder. See the <a href="https://github.com/Alec-Vitalievich/Stilltime#build-and-test">build guide</a>.</p></details>
+<details><summary>How do I update?</summary><p>Quit Stilltime and run Setup again. It keeps the previous copy in place. In the newly opened editor, review your design and click Save Changes to update the installed saver.</p></details>
+<details><summary>What if macOS blocks Setup?</summary><p>Read <a href="https://support.apple.com/guide/mac-help/mh40617/mac">Apple’s guidance on opening apps</a>. If Setup won’t start, the 1.2 source ZIP includes a manual build guide in START HERE.txt. This alternative requires Terminal.</p></details>
 <details><summary>How do I remove Stilltime?</summary><p>Choose a different screen saver. In Finder, press ⇧⌘G and enter <code>~/Library/Screen Savers</code>. Move Stilltime.saver to the Trash, then remove Stilltime.app from Applications. From version 1.0.1, remove <code>~/Library/Screen Savers/.StilltimeData</code> to delete the saved photo and settings too.</p></details>
 </div></section></main>
 <footer class="wrap"><a class="logo" href="./">Stilltime</a><a href="https://github.com/Alec-Vitalievich/Stilltime/issues">Support ↗</a><a href="/#apps">More apps by Alec Vitalievich ↗</a></footer>
